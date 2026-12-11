@@ -1,0 +1,4 @@
+/* Giao diện chia làm ba tệp trong src/styles/. */
+@import './styles/base.css';
+@import './styles/screens.css';
+@import './styles/match.css';

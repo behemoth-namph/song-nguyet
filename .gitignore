@@ -1,0 +1,17 @@
+node_modules
+dist
+dist-server
+.DS_Store
+
+# Cài đặt cục bộ của công cụ, không thuộc về dự án
+.claude/settings.local.json
+
+# Model gốc (khoảng 1 GB) chỉ dùng cho `npm run models`; game và bản build chỉ cần public/models.
+# Muốn đưa lên kho thì dùng Git LFS, và kiểm tra giấy phép của các bộ model tải về trước khi công khai.
+/characters
+/animals
+/weapons
+/naturals
+/generated
+/animations
+/backups

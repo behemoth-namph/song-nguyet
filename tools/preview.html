@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Xem trước model</title>
+    <style>
+      body { margin: 0; background: #1b2130; color: #e9edf5; font: 13px system-ui; }
+      canvas { display: block; }
+      #log { position: fixed; left: 8px; bottom: 6px; opacity: 0.7; }
+    </style>
+  </head>
+  <body>
+    <canvas id="sheet"></canvas>
+    <div id="log">đang tải…</div>
+    <script type="module">
+      // Trang xem trước: vẽ từng model .glb (nhìn trước + nhìn chéo sau) thành một bảng ảnh.
+      // Mở: /tools/preview.html?dir=characters&files=a.glb|b.glb&cols=5&cell=300
+      // Xem tư thế của hoạt ảnh tự tạo: &views=front,side:run:0.25,front34:attack:0.5  (góc nhìn:clip:pha 0..1)
+      import * as THREE from 'three';
+      import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+      import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+      import { buildProceduralClips } from '/src/render/procanim.ts';
+      import { CHAMPION_BY_ID } from '/src/sim/champions.ts';
+
+      const q = new URLSearchParams(location.search);
+      const dir = q.get('dir') ?? 'characters';
+      const files = (q.get('files') ?? '').split('|').filter(Boolean);
+      const cols = Number(q.get('cols') ?? 5);
+      const cell = Number(q.get('cell') ?? 300);
+      const views = (q.get('views') ?? 'front,back34').split(',');
+      const W = cell, H = Math.round(cell * 1.25);
+
+      const gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      gl.setSize(W, H);
+      gl.setPixelRatio(1);
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x2a3246);
+      scene.environment = new THREE.PMREMGenerator(gl).fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.7;
+      const sun = new THREE.DirectionalLight(0xffffff, 2);
+      sun.position.set(2, 4, 3);
+      scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x445066, 0.8));
+      const cam = new THREE.PerspectiveCamera(30, W / H, 0.01, 100);
+
+      const sheet = document.getElementById('sheet');
+      const rows = Math.ceil(files.length / cols);
+      sheet.width = cols * W * views.length;
+      sheet.height = rows * (H + 22);
+      const g = sheet.getContext('2d');
+      g.fillStyle = '#1b2130';
+      g.fillRect(0, 0, sheet.width, sheet.height);
+      const log = document.getElementById('log');
+      const info = {};
+      window.previewInfo = info;
+
+      const loader = new GLTFLoader();
+      const manifest = await fetch('/models/manifest.json').then((r) => r.json()).catch(() => ({}));
+      const ANGLES = { front: 0, front34: 0.65, side: Math.PI / 2, back34: Math.PI * 0.8, back: Math.PI, top: 0 };
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        log.textContent = `đang tải ${i + 1}/${files.length}: ${f}`;
+        const x0 = (i % cols) * W * views.length;
+        const y0 = Math.floor(i / cols) * (H + 22);
+        try {
+          const gltf = await loader.loadAsync(`/${dir}/${encodeURIComponent(f)}`);
+          const obj = gltf.scene;
+          scene.add(obj);
+          obj.updateMatrixWorld(true);
+          const box = new THREE.Box3();
+          obj.traverse((o) => {
+            if (o.isSkinnedMesh) {
+              o.skeleton.update();
+              o.computeBoundingBox();
+              box.union(o.boundingBox.clone().applyMatrix4(o.matrixWorld));
+            } else if (o.isMesh) {
+              o.geometry.computeBoundingBox();
+              box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+            }
+          });
+          const size = box.getSize(new THREE.Vector3());
+          const c = box.getCenter(new THREE.Vector3());
+          info[f] = { size: size.toArray().map((v) => +v.toFixed(3)), center: c.toArray().map((v) => +v.toFixed(3)), clips: gltf.animations.map((a) => a.name) };
+          const dist = (Math.max(size.y, size.x * 1.25) / 2 / Math.tan((cam.fov * Math.PI) / 360)) * 1.12;
+          const id = f.replace(/\.glb$/, '');
+          const needClips = views.some((v) => v.includes(':'));
+          const clips = needClips
+            ? buildProceduralClips(obj, { style: CHAMPION_BY_ID[id]?.ranged ? 'ranged' : 'melee', ...(manifest.champions?.[id]?.motion ?? {}) })
+            : null;
+          info[f].proc = clips ? Object.keys(clips) : null;
+          const mixer = new THREE.AnimationMixer(obj);
+          views.forEach((v, k) => {
+            const [view, clipName, phase] = v.split(':');
+            mixer.stopAllAction();
+            if (clipName && clips?.[clipName]) {
+              const a = mixer.clipAction(clips[clipName]);
+              a.setLoop(THREE.LoopOnce, 1);
+              a.clampWhenFinished = true;
+              a.play();
+              mixer.setTime(Math.min(0.9999, Number(phase ?? 0)) * clips[clipName].duration);
+            }
+            obj.updateMatrixWorld(true);
+            const ang = ANGLES[view] ?? 0;
+            const d2 = dist * (clipName ? 1.25 : 1);
+            if (view === 'top') cam.position.set(c.x, c.y + d2 * 0.83, c.z + d2 * 0.56);
+            else cam.position.set(c.x + Math.sin(ang) * d2, c.y + size.y * 0.12, c.z + Math.cos(ang) * d2);
+            cam.lookAt(c);
+            gl.render(scene, cam);
+            g.drawImage(gl.domElement, x0 + k * W, y0);
+          });
+          scene.remove(obj);
+          obj.traverse((o) => {
+            if (o.isMesh) {
+              o.geometry.dispose();
+              for (const m of [].concat(o.material)) {
+                for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) m[key]?.dispose();
+                m.dispose();
+              }
+            }
+          });
+        } catch (e) {
+          info[f] = { error: String(e) };
+          g.fillStyle = '#ff8078';
+          g.fillText('LỖI: ' + e, x0 + 8, y0 + 40);
+        }
+        g.fillStyle = '#e9edf5';
+        g.font = '600 14px system-ui';
+        g.fillText(`${i + 1}. ${f.replace(/ 3d model|\.glb/g, '')}`, x0 + 6, y0 + H + 16);
+      }
+      log.textContent = 'xong';
+      window.previewDone = true;
+    </script>
+  </body>
+</html>

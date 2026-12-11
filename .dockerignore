@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-server
+.git
+.DS_Store
+# Model gốc (rất nặng) chỉ dùng cho `npm run models`; bản build chỉ cần public/models
+characters
+animals
+naturals
+weapons
+animations

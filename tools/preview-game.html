@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Xem trước model như trong game</title>
+    <style>
+      body { margin: 0; background: #1b2130; color: #e9edf5; font: 13px system-ui; }
+      canvas { display: block; }
+      #log { position: fixed; left: 8px; bottom: 6px; opacity: 0.7; }
+    </style>
+  </head>
+  <body>
+    <canvas id="sheet"></canvas>
+    <div id="log">đang tải…</div>
+    <script type="module">
+      // Vẽ model đúng như game dựng (manifest.json, vũ khí trên tay, màu đội, hoạt ảnh tự tạo) thành một bảng ảnh.
+      // Mở khi `npm run dev` đang chạy:
+      //   /tools/preview-game.html?keys=ban_son,minion_melee@1,spirit%231&views=front,front34:idle:0,side:run:0.25,front34:attack:0.5
+      //   khoá: <id>[@đội 0|1][#biến thể];  góc nhìn: front | front34 | side | back34 | back | top, kèm :clip:pha (0..1) nếu muốn xem một tư thế
+      import * as THREE from 'three';
+      import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+      import { ModelLibrary } from '/src/render/models.ts';
+
+      const q = new URLSearchParams(location.search);
+      const keys = (q.get('keys') ?? '').split(',').filter(Boolean);
+      const cols = Number(q.get('cols') ?? 1);
+      const cell = Number(q.get('cell') ?? 200);
+      const views = (q.get('views') ?? 'front,front34:idle:0,side:run:0.25,front34:attack:0.3,front34:attack:0.52,front:cast:0.4,top:death:1').split(',');
+      const W = cell, H = Math.round(cell * 1.25);
+      // wrap = số ô trên một hàng của mỗi model (mặc định: tất cả góc nhìn trên một hàng)
+      const wrap = Number(q.get('wrap') ?? views.length);
+      const rows = Math.ceil(views.length / wrap);
+      const blockH = rows * H + 22;
+
+      const gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      gl.setSize(W, H);
+      gl.setPixelRatio(1);
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x2a3246);
+      scene.environment = new THREE.PMREMGenerator(gl).fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.55;
+      const sun = new THREE.DirectionalLight(0xfff0d2, 2.3);
+      sun.position.set(2, 4, 3);
+      scene.add(sun, new THREE.HemisphereLight(0xd6e8ff, 0x3a4a2c, 1.25));
+      const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 48).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x39435c }));
+      scene.add(floor);
+      const cam = new THREE.PerspectiveCamera(30, W / H, 0.01, 200);
+
+      const sheet = document.getElementById('sheet');
+      sheet.width = cols * W * wrap;
+      sheet.height = Math.ceil(keys.length / cols) * blockH;
+      const g = sheet.getContext('2d');
+      g.fillStyle = '#1b2130';
+      g.fillRect(0, 0, sheet.width, sheet.height);
+      const log = document.getElementById('log');
+      const info = {};
+      window.previewInfo = info;
+
+      const lib = new ModelLibrary();
+      await lib.load((d, t) => (log.textContent = `đang tải ${d}/${t}`), '/models/');
+      info.errors = lib.errors;
+      const ANGLES = { front: 0, front34: 0.65, side: Math.PI / 2, back34: Math.PI * 0.8, back: Math.PI };
+
+      keys.forEach((spec, i) => {
+        const m = spec.match(/^([^@#]+)(?:@(\d))?(?:#(\d+))?$/);
+        const key = m[1];
+        const x0 = (i % cols) * W * wrap;
+        const y0 = Math.floor(i / cols) * blockH;
+        const loaded = lib.instantiate(key, { team: m[2] === undefined ? undefined : Number(m[2]), variant: Number(m[3] ?? 0) });
+        g.fillStyle = '#e9edf5';
+        g.font = '600 14px system-ui';
+        g.fillText(`${i + 1}. ${spec}`, x0 + 6, y0 + rows * H + 16);
+        if (!loaded) {
+          info[spec] = 'không có model';
+          return;
+        }
+        const obj = loaded.object;
+        scene.add(obj);
+        const box = new THREE.Box3().setFromObject(obj);
+        const size = box.getSize(new THREE.Vector3());
+        info[spec] = { height: loaded.height, clips: Object.keys(loaded.clips), size: size.toArray().map((v) => +v.toFixed(2)) };
+        const span = Math.max(loaded.height, size.x, size.z) * 1.15;
+        const c = new THREE.Vector3(0, loaded.height * 0.5, 0);
+        const dist = (span / 2 / Math.tan((cam.fov * Math.PI) / 360)) * 1.15;
+        const mixer = new THREE.AnimationMixer(obj);
+        views.forEach((v, k) => {
+          const [view, clipName, phase] = v.split(':');
+          mixer.stopAllAction();
+          const clip = clipName ? loaded.clips[clipName] ?? (clipName === 'cast' ? loaded.clips.attack : undefined) : undefined;
+          if (clip) {
+            const a = mixer.clipAction(clip);
+            a.setLoop(THREE.LoopOnce, 1);
+            a.clampWhenFinished = true;
+            a.play();
+            mixer.setTime(Math.min(0.9999, Number(phase ?? 0)) * clip.duration);
+          }
+          obj.updateMatrixWorld(true);
+          if (view === 'top') cam.position.set(c.x, c.y + dist * 0.83, c.z + dist * 0.56);
+          else cam.position.set(c.x + Math.sin(ANGLES[view] ?? 0) * dist, c.y + loaded.height * 0.25, c.z + Math.cos(ANGLES[view] ?? 0) * dist);
+          cam.lookAt(c);
+          gl.render(scene, cam);
+          g.drawImage(gl.domElement, x0 + (k % wrap) * W, y0 + Math.floor(k / wrap) * H);
+        });
+        scene.remove(obj);
+      });
+      log.textContent = 'xong';
+      window.previewDone = true;
+    </script>
+  </body>
+</html>

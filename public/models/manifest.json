@@ -1,0 +1,77 @@
+{
+  "champions": {
+    "ban_son": {
+      "file": "ban_son.glb", "height": 3.5,
+      "weapons": [{ "file": "weapons/war_hammer.glb", "hand": "R", "hold": "blade", "length": 0.72 }]
+    },
+    "hoa_ly": {
+      "file": "hoa_ly.glb", "height": 2.95, "motion": { "armDown": 30 },
+      "weapons": [{ "file": "weapons/mage_staff.glb", "hand": "R", "hold": "staff", "length": 0.95 }]
+    },
+    "vo_anh": {
+      "file": "vo_anh.glb", "height": 3.0,
+      "weapons": [
+        { "file": "weapons/dagger.glb", "hand": "R", "hold": "blade", "length": 0.36 },
+        { "file": "weapons/dagger.glb", "hand": "L", "hold": "blade", "length": 0.36 }
+      ]
+    },
+    "phong_linh": {
+      "file": "phong_linh.glb", "height": 2.85, "motion": { "armDown": 48 },
+      "weapons": [{ "file": "weapons/wind_bow.glb", "hand": "L", "hold": "bow", "length": 0.72 }]
+    },
+    "nguyet_tam": {
+      "file": "nguyet_tam.glb", "height": 3.25, "motion": { "armDown": 50 },
+      "weapons": [{ "file": "weapons/moon_scythe.glb", "hand": "R", "hold": "staff", "length": 0.95 }]
+    },
+    "loi_chan": {
+      "file": "loi_chan.glb", "height": 2.95,
+      "weapons": [
+        { "file": "weapons/gauntlet.glb", "hand": "R", "hold": "fist", "length": 0.2 },
+        { "file": "weapons/gauntlet.glb", "hand": "L", "hold": "fist", "length": 0.2 }
+      ]
+    },
+    "tuyet_co": {
+      "file": "tuyet_co.glb", "height": 2.95, "motion": { "armDown": 50 },
+      "weapons": [{ "file": "weapons/ice_sword.glb", "hand": "R", "hold": "blade", "length": 0.6 }]
+    },
+    "co_giap": {
+      "file": "co_giap.glb", "height": 3.6,
+      "weapons": [
+        { "file": "weapons/battle_axe.glb", "hand": "R", "hold": "blade", "length": 0.6 },
+        { "file": "weapons/scifi_gun.glb", "hand": "L", "hold": "gun", "length": 0.3 }
+      ]
+    },
+    "moc_linh": {
+      "file": "moc_linh.glb", "height": 3.3,
+      "weapons": [{ "file": "weapons/spear.glb", "hand": "R", "hold": "staff", "length": 0.95 }]
+    },
+    "xich_vu": {
+      "file": "xich_vu.glb", "height": 3.15,
+      "weapons": [{ "file": "weapons/knight_sword.glb", "hand": "R", "hold": "blade", "length": 0.62 }]
+    }
+  },
+  "units": {
+    "minion_melee": {
+      "file": "units/goblin_melee.glb", "height": 1.5,
+      "weapons": [{ "file": "weapons/goblin_axe.glb", "hand": "R", "hold": "blade", "length": 0.6 }]
+    },
+    "minion_ranged": {
+      "file": "units/goblin_ranged.glb", "height": 1.45, "motion": { "style": "ranged" },
+      "weapons": [{ "file": "weapons/goblin_crossbow.glb", "hand": "R", "hold": "gun", "length": 0.5 }]
+    },
+    "minion_siege": { "file": "units/spider.glb", "height": 1.05 },
+    "wolves": { "file": "units/bone_hound.glb", "height": 1.25 },
+    "golems": { "file": "units/rock_beast.glb", "height": 1.75, "motion": { "rig": "creature" } },
+    "spirit": [
+      { "file": "units/moss_elk.glb", "height": 2.7 },
+      { "file": "units/sky_beast.glb", "height": 2.4 }
+    ],
+    "moon_dragon": { "file": "units/moon_dragon.glb", "height": 4.4 },
+    "star_tortoise": { "file": "units/star_tortoise.glb", "height": 3.3 },
+    "tower": { "file": "units/tower.glb", "height": 6.3, "tint": true },
+    "tower_ruin": { "file": "units/tower_ruin.glb", "height": 1.4, "tint": true },
+    "core": { "file": "units/core.glb", "height": 5.2, "tint": true },
+    "fountain": { "file": "units/fountain.glb", "height": 3.4 },
+    "shop": { "file": "units/shop.glb", "height": 3.2 }
+  }
+}
