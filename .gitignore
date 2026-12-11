@@ -16,3 +16,4 @@ dist-server
 /generated
 /animations
 /backups
+.env*
