@@ -2,6 +2,7 @@ node_modules
 dist
 dist-server
 .DS_Store
+.vercel
 
 # Cài đặt cục bộ của công cụ, không thuộc về dự án
 .claude/settings.local.json

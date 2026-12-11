@@ -1,0 +1,49 @@
+# Máy chủ phòng chơi (WebSocket tại /ws) trên Fly.io. Trang web nằm trên Vercel và trỏ tới đây qua biến VITE_WS_URL.
+#
+# Lần đầu:   fly apps create <tên-app>     (tên phải chưa ai dùng; sửa dòng `app` bên dưới cho khớp)
+#            fly deploy --ha=false          (--ha=false: chỉ tạo MỘT máy, xem ghi chú bên dưới)
+# Lần sau:   fly deploy
+#
+# QUAN TRỌNG: phòng chơi nằm trong bộ nhớ của một tiến trình. Phải chạy đúng MỘT máy; thêm máy thứ hai thì người cùng
+# mã trận có thể rơi vào hai máy khác nhau và không thấy nhau. Đừng `fly scale count 2`.
+# Mỗi lần deploy máy chủ khởi động lại: các trận đang chơi bị mất. Chỉ sửa giao diện / mô phỏng thì chỉ cần deploy Vercel.
+
+app = "song-nguyet"
+primary_region = "sin" # Singapore, gần Việt Nam nhất
+kill_signal = "SIGTERM"
+kill_timeout = "10s"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8080"
+  # Trang web build riêng trên Vercel nên mã bản build khác với bản trong image này
+  EXTERNAL_WEB = "1"
+  # Sau khi có tên miền Vercel, bỏ dấu # và điền vào để chỉ trang của bạn mới mở được kết nối trận đấu.
+  # Lưu ý: bản xem trước (preview) của Vercel có tên miền khác nên sẽ bị từ chối khi đặt biến này.
+  # ALLOWED_ORIGINS = "https://song-nguyet.vercel.app"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Luôn bật một máy: không có độ trễ khởi động khi người đầu tiên tạo phòng
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 2000
+    hard_limit = 2500
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+    method = "GET"
+    path = "/healthz"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

@@ -6,6 +6,9 @@
 //   HOST              địa chỉ lắng nghe (mặc định 0.0.0.0)
 //   ALLOWED_ORIGINS   danh sách Origin được phép mở WebSocket, cách nhau bằng dấu phẩy (mặc định: mọi nơi).
 //                     Chỉ cần khi trang web nằm ở tên miền khác với máy chủ này.
+//   EXTERNAL_WEB      đặt 1 khi trang web được build và phục vụ ở nơi khác (ví dụ web trên Vercel, máy chủ này trên
+//                     Fly.io). Hai nơi build riêng nên mã bản build khác nhau: máy chủ thôi đòi trình duyệt phải cùng
+//                     bản với dist/ của mình. Người trong cùng một phòng vẫn bắt buộc cùng bản build với nhau.
 
 import { createServer, IncomingMessage, ServerResponse } from 'node:http';
 import { createReadStream, readFileSync } from 'node:fs';
@@ -20,6 +23,7 @@ const root = resolve(fileURLToPath(new URL('.', import.meta.url)), '..', 'dist')
 const port = Number(process.env.PORT ?? 5183);
 const host = process.env.HOST ?? '0.0.0.0';
 const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+const externalWeb = /^(1|true|yes|on)$/i.test((process.env.EXTERNAL_WEB ?? '').trim());
 const log = (m: string) => console.log(`${new Date().toISOString()} ${m}`);
 
 let version: string | null = null;
@@ -119,7 +123,7 @@ const http = createServer((req, res) => {
   });
 });
 
-const game = attachGameServer(http, { log: (m) => log(`[phòng chơi] ${m}`), version, allowedOrigins, exclusive: true });
+const game = attachGameServer(http, { log: (m) => log(`[phòng chơi] ${m}`), version: externalWeb ? null : version, allowedOrigins, exclusive: true });
 
 // Lỗi bất ngờ ở một yêu cầu không được làm mất mọi trận đang chơi
 process.on('uncaughtException', (e) => log(`lỗi chưa bắt: ${e.stack ?? e.message}`));
@@ -139,6 +143,8 @@ process.on('SIGINT', () => stop('SIGINT'));
 
 http.listen(port, host, () => {
   log(`Song Nguyệt đang chạy (bản build ${version ?? 'không rõ'}):`);
+  if (externalWeb) log('  Trang web được phục vụ ở nơi khác (EXTERNAL_WEB): không so bản build của trình duyệt với máy chủ.');
+  if (allowedOrigins.length) log(`  Chỉ nhận kết nối trận đấu từ: ${allowedOrigins.join(', ')}`);
   log(`  http://localhost:${port}`);
   for (const list of Object.values(networkInterfaces())) {
     for (const a of list ?? []) if (a.family === 'IPv4' && !a.internal) log(`  http://${a.address}:${port}   (máy khác trong cùng mạng)`);

@@ -68,12 +68,42 @@ PORT=8080 npm start
 | `HOST` | `0.0.0.0` | Địa chỉ lắng nghe |
 | `ALLOWED_ORIGINS` | (trống = mọi nguồn) | Danh sách nguồn được mở WebSocket, cách nhau bằng dấu phẩy, ví dụ `https://game.example.com` |
 | `VITE_WS_URL` (lúc build) | cùng máy chủ với trang web | Chỉ cần khi trang web và máy chủ phòng chơi nằm ở hai nơi: `wss://…/ws` |
+| `EXTERNAL_WEB` | (trống) | Đặt `1` khi trang web được build và phục vụ ở nơi khác: máy chủ thôi so mã bản build của trình duyệt với bản của mình (người cùng phòng vẫn phải cùng bản) |
+
+#### Tách đôi: trang web trên Vercel, máy chủ phòng chơi trên Fly.io
+
+Vercel phục vụ file tĩnh (trang web, model) qua CDN; Fly.io chạy tiến trình Node giữ phòng chơi. Kho đã có sẵn
+`vercel.json` và `fly.toml`.
+
+```bash
+# 1. Máy chủ phòng chơi trên Fly.io (làm trước, để có địa chỉ wss://)
+fly apps create <tên-app>            # tên chưa ai dùng; sửa dòng `app` trong fly.toml cho khớp
+fly deploy --ha=false                # --ha=false: chỉ MỘT máy (phòng nằm trong bộ nhớ)
+curl https://<tên-app>.fly.dev/healthz
+
+# 2. Trang web trên Vercel
+vercel link                          # chọn team và tạo / nối dự án
+vercel env add VITE_WS_URL --environment production    # giá trị: wss://<tên-app>.fly.dev/ws
+vercel --prod
+
+# 3. Khoá máy chủ chỉ nhận trang của bạn: bỏ dấu # ở ALLOWED_ORIGINS trong fly.toml, điền tên miền Vercel, rồi
+fly deploy
+```
+
+- `VITE_WS_URL` được ghi vào mã lúc build: đổi giá trị thì phải deploy lại Vercel. Thiếu biến này thì trang vẫn chạy và
+  chơi với máy được, nhưng tạo / vào phòng báo "Không kết nối được tới máy chủ trận đấu".
+- Sửa giao diện, tướng, cân bằng: chỉ cần deploy Vercel, máy chủ Fly không phải khởi động lại nên các trận đang chơi
+  không bị ngắt. Chỉ khi sửa `server/` hoặc `src/net/protocol.ts` mới cần `fly deploy`.
+- Bản xem trước (preview) của Vercel có tên miền riêng cho từng lần deploy: khi đã đặt `ALLOWED_ORIGINS` thì các bản
+  đó không chơi mạng được (chơi với máy vẫn được).
+- Image trên Fly vẫn chứa cả trang web, nên `https://<tên-app>.fly.dev` cũng mở được game; đặt `ALLOWED_ORIGINS` rồi thì
+  bản ở địa chỉ đó chỉ chơi với máy.
 
 Những điều cần biết khi triển khai:
 
 - **Chọn nơi chạy được tiến trình Node sống lâu và hỗ trợ WebSocket**: VPS, hoặc dịch vụ chạy container (Fly.io,
   Railway, Render, Cloud Run…). Nơi chỉ phục vụ file tĩnh hoặc hàm serverless (GitHub Pages, Vercel, Netlify) **không**
-  chạy được máy chủ phòng chơi.
+  chạy được máy chủ phòng chơi; muốn dùng thì chỉ đặt trang web ở đó, xem mục "Tách đôi" phía trên.
 - **Chỉ chạy một bản (1 instance)**: phòng và trận nằm trong bộ nhớ của tiến trình. Chạy nhiều bản sau bộ cân bằng tải
   thì người cùng mã trận có thể rơi vào hai bản khác nhau. Một bản phục vụ được hàng nghìn kết nối vì máy chủ không
   mô phỏng trận, chỉ chuyển tiếp lệnh.
