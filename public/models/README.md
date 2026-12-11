@@ -2,66 +2,74 @@
 
 ## Model đang dùng
 
-Từ 12/2026, toàn bộ tướng, sinh vật, vũ khí và vật thể chiêu thức là model **do Tripo tạo riêng cho game** từ mô tả bằng chữ
-(phong cách tả thực, texture 4K ở file gốc), thay cho bộ model tải từ kho công khai trước đó. File gốc nằm trong `generated/`;
-`npm run models` tối ưu rồi ghi sang đây. Bộ cũ đã tối ưu được giữ ở `backups/models-v1/` (chép đè lên `public/models/` là quay lại được),
-file gốc của bộ cũ vẫn nằm nguyên trong `characters/`, `animals/`, `weapons/`.
+10 tướng hiện dùng model lấy từ thư mục `characters/` (file gốc xuất từ Tripo), đã qua bước tối ưu:
 
-| Tướng | File trong game | File gốc | Hình dáng |
-|-------|-----------------|----------|-----------|
-| Bàn Sơn | `ban_son.glb` | `generated/characters/ban_son.glb` | orc núi da xanh rêu, mũ sừng đỏ, giáp đá viền đồng |
-| Hỏa Ly | `hoa_ly.glb` | `generated/characters/hoa_ly.glb` | hồ ly tóc trắng, váy ngắn đỏ – ngà thêu lửa, một đuôi chót đỏ |
-| Vô Ảnh | `vo_anh.glb` | `generated/characters/vo_anh.glb` | nữ sát thủ tiên bóng tối, giáp da đen, tóc đuôi ngựa |
-| Phong Linh | `phong_linh.glb` | `generated/characters/phong_linh.glb` | tiên cung thủ tóc tím nhạt, cánh bướm, váy lá |
-| Nguyệt Tâm | `nguyet_tam.glb` | `generated/characters/nguyet_tam.glb` | nữ tu thiên thần tóc vàng, cánh lông vũ, áo giáp trắng – vàng |
-| Lôi Chấn | `loi_chan.glb` | `generated/characters/loi_chan.glb` | nữ đấu sĩ tóc cam, kính bảo hộ, quần túi hộp cam |
-| Tuyết Cơ | `tuyet_co.glb` | `generated/characters/tuyet_co.glb` | pháp sư băng tóc bạc, váy gothic đen – xanh đêm |
-| Cơ Giáp | `co_giap.glb` | `generated/characters/co_giap.glb` | cỗ máy chiến xanh navy viền vàng, lõi năng lượng xanh ngọc |
-| Mộc Linh | `moc_linh.glb` | `generated/characters/moc_linh.glb` | pháp sư rừng đầu hươu, áo choàng lá |
-| Xích Vũ | `xich_vu.glb` | `generated/characters/xich_vu.glb` | chỉ huy kỵ sĩ tóc bạc, giáp thép chạm khắc, áo choàng đỏ |
+| Tướng | File trong game | File gốc trong `characters/` |
+|-------|-----------------|------------------------------|
+| Bàn Sơn | `ban_son.glb` | `fantasy orc 3d model.glb` |
+| Hỏa Ly | `hoa_ly.glb` | `anime fox girl 3d model.glb` |
+| Vô Ảnh | `vo_anh.glb` | `dark elf warrior 3d model.glb` |
+| Phong Linh | `phong_linh.glb` | `fairy butterfly wings 3d model.glb` |
+| Nguyệt Tâm | `nguyet_tam.glb` | `angelic winged warrior 3d model.glb` |
+| Lôi Chấn | `loi_chan.glb` | `anime fighter 3d model.glb` |
+| Tuyết Cơ | `tuyet_co.glb` | `gothic girl 3d model.glb` |
+| Cơ Giáp | `co_giap.glb` | `futuristic robot 3d model_Clone1.glb` |
+| Mộc Linh | `moc_linh.glb` | `fantasy deer warrior 3d model.glb` |
+| Xích Vũ | `xich_vu.glb` | `fantasy knight 3d model.glb` |
 
-`generated/characters/hoa_ly_ao_dai_loi.glb` là bản Hỏa Ly đầu tiên (áo dài chấm gót, tay áo rộng): bị kéo méo khi chạy nên không dùng.
+Chưa dùng: `Varkor Bloomdaw`, `cybernetic warrior`, `demon angel`, `fantasy character`, `fantasy knight (1)`.
 
-### Lính, quái rừng, rồng (`units/`, file gốc trong `generated/creatures/`)
+### Lính, quái rừng, rồng (`units/`, file gốc trong `animals/`)
 
-| Đơn vị | File trong game | Hình dáng |
-|--------|-----------------|-----------|
-| Lính cận chiến (`minion_melee`) | `units/goblin_melee.glb` | goblin da vàng đất, mũ trùm gai, áo đỏ rách |
-| Lính đánh xa (`minion_ranged`) | `units/goblin_ranged.glb` | goblin da xanh, mũ trùm da, khăn che mặt tím |
-| Lính công thành (`minion_siege`) | `units/spider.glb` | nhện khổng lồ bụng đỏ thẫm |
-| Sói Đá (`wolves`) | `units/bone_hound.glb` | chó xương có sừng, khoác vải liệm đen |
-| Thạch Quái (`golems`) | `units/rock_beast.glb` | quái đá dáng khỉ đột, phủ rêu và lá |
-| Linh Thú (`spirit`), bãi nửa trên | `units/moss_elk.glb` | nai sừng tấm mặt sọ, lông xù, rêu và dương xỉ trên lưng |
-| Linh Thú (`spirit`), bãi nửa dưới | `units/sky_beast.glb` | hươu trắng có cánh lông vũ trắng – xanh, giáp vàng |
-| Nguyệt Long (`moon_dragon`) | `units/moon_dragon.glb` | rồng bốn chân vảy bạc ánh xanh, bờm tinh thể |
-| Tinh Quy (`star_tortoise`) | `units/star_tortoise.glb` | rùa khổng lồ mai đá phủ rêu, đính tinh thể xanh |
+| Đơn vị | File trong game | File gốc trong `animals/` |
+|--------|-----------------|---------------------------|
+| Lính cận chiến (`minion_melee`) | `units/goblin_melee.glb` | `fantasy goblin 3d model.glb` |
+| Lính đánh xa (`minion_ranged`) | `units/goblin_ranged.glb` | `fantasy goblin 3d model (1).glb` |
+| Lính công thành (`minion_siege`) | `units/spider.glb` | `spider creature 3d model.glb` |
+| Sói Đá (`wolves`) | `units/bone_hound.glb` | `skeletal dog 3d model.glb` |
+| Thạch Quái (`golems`) | `units/rock_beast.glb` | `forest creature 3d model.glb` |
+| Linh Thú (`spirit`), bãi nửa trên | `units/moss_elk.glb` | `fantasy deer 3d model.glb` |
+| Linh Thú (`spirit`), bãi nửa dưới | `units/sky_beast.glb` | `mythical dragon 3d model.glb` |
+| Nguyệt Long (`moon_dragon`) | `units/moon_dragon.glb` | `fantasy dragon 3d model.glb` |
+| Tinh Quy (`star_tortoise`) | `units/star_tortoise.glb` | `rock turtle 3d model.glb` |
 
-Goblin có xương kiểu Mixamo, các con còn lại có xương mặc định của Tripo (bốn chân / tám chân); tất cả dùng chuyển động do game tự tạo.
-`generated/creatures/moon_dragon_dung_hai_chan.glb` là bản rồng đầu tiên (Tripo tạo dáng đứng hai chân): không dùng.
+Cả 9 file trong `animals/` đều được dùng.
+File nhện gốc trỏ tới hai ảnh texture ngoài (độ nhám, pháp tuyến) không có trong thư mục nên bản trong game chỉ còn màu nền.
 
-### Vũ khí (`weapons/`, file gốc trong `generated/weapons/`)
+### Vũ khí (`weapons/`, file gốc trong `weapons/`)
 
-| Tướng / lính | Vũ khí trong game | Hình dáng |
-|--------------|-------------------|-----------|
-| Bàn Sơn | `weapons/war_hammer.glb` (tay phải) | búa đá hai đầu, đai đồng, gai đỏ |
-| Hỏa Ly | `weapons/mage_staff.glb` | gậy sơn đỏ, đầu vàng hình ngọn lửa ôm ngọc lửa |
-| Vô Ảnh | `weapons/dagger.glb` (hai tay) | dao găm thép đen, rãnh chữ tím |
-| Lôi Chấn | `weapons/gauntlet.glb` (hai tay, kiểu `fist`) | găng máy cam – xám, vòng cuộn đồng, pin năng lượng xanh |
-| Phong Linh | `weapons/wind_bow.glb` (tay trái) | cung gỗ bạch dương và bạc, cánh bướm, tinh thể tím |
-| Nguyệt Tâm | `weapons/moon_scythe.glb` | trượng trăng khuyết trắng – vàng ôm ngọc xanh |
-| Tuyết Cơ | `weapons/ice_sword.glb` | kiếm băng, chuôi thép đen hình gai hồng |
-| Cơ Giáp | `weapons/battle_axe.glb` (phải) + `weapons/scifi_gun.glb` (trái) | rìu máy lưỡi năng lượng xanh ngọc, pháo năng lượng |
-| Mộc Linh | `weapons/spear.glb` | gậy gỗ sống quấn dây leo, mũi tinh thể xanh lá |
-| Xích Vũ | `weapons/knight_sword.glb` | đại kiếm thép đen rãnh dung nham, chắn tay vàng (`xich_vu_sword_v4.glb`) |
-| Lính cận chiến | `weapons/goblin_axe.glb` | rìu sắt sứt mẻ buộc dây da |
-| Lính đánh xa | `weapons/goblin_crossbow.glb` | nỏ gỗ thô ghép sừng và xương |
+| Tướng / lính | Vũ khí trong game | File gốc trong `weapons/` |
+|--------------|-------------------|---------------------------|
+| Bàn Sơn | `weapons/war_hammer.glb` (tay phải) | `war hammer 3d model.glb` |
+| Hỏa Ly | `weapons/mage_staff.glb` | `generated/weapons/mage_staff.glb` (Tripo tạo) |
+| Vô Ảnh | `weapons/dagger.glb` (hai tay) | `generated/weapons/dagger.glb` (Tripo tạo) |
+| Lôi Chấn | `weapons/gauntlet.glb` (hai tay, kiểu `fist`) | `generated/weapons/gauntlet.glb` (Tripo tạo) |
+| Phong Linh | `weapons/wind_bow.glb` (tay trái) | `fantasy curved bow 3d model.glb` |
+| Nguyệt Tâm | `weapons/moon_scythe.glb` | `fantasy scythe 3d model_Clone1_Clone1.glb` |
+| Tuyết Cơ | `weapons/ice_sword.glb` | `ice sword 3d model_Clone1.glb` |
+| Cơ Giáp | `weapons/battle_axe.glb` (phải) + `weapons/scifi_gun.glb` (trái) | `battle axe 3d model.glb`, `sci-fi gun 3d model.glb` |
+| Mộc Linh | `weapons/spear.glb` | `Spartan Spear_Clone1.glb` |
+| Xích Vũ | `weapons/knight_sword.glb` | `fantasy sword 3d model.glb` |
+| Lính cận chiến | `weapons/goblin_axe.glb` | `viking axe 3d model_Clone1.glb` |
+| Lính đánh xa | `weapons/goblin_crossbow.glb` | `generated/weapons/crossbow.glb` (Tripo tạo) |
 
-`generated/weapons/xich_vu_sword.glb` (lưỡi bạc trơn) và `xich_vu_sword_v3.glb` (Tripo tạo thành hai thanh kiếm chéo nhau) là các bản thử không dùng;
-`crossbow.glb` là nỏ của đợt tạo trước.
+Chưa dùng: `fiery hammer`, `dark fantasy sword`, `ornate fantasy weapon` (đã thay bằng model Tripo tạo; `fire_staff.glb` và `dark_blade.glb` vẫn còn trong `weapons/`), `arco de luz ancestral`, `demon sword`, `fantasy battle axe`, `fantasy bow`,
+`fantasy war hammer`, `fantasy weapon`, `futuristic knife`, `water sword`, `fiery sword`, `ornate mace`
+(`fantasy weapon`, `futuristic knife` và `water sword` gồm hàng chục đến hàng trăm vật liệu nhỏ, vẽ rất chậm nếu gắn cho nhiều đơn vị).
 
-### Vật thể chiêu thức (`fx/`, file gốc trong `generated/fx/`)
+### Bộ làm lại bằng Tripo (12/2026) — không dùng
 
-Game đọc ở `src/render/fxmodels.ts`; ánh sáng, khói, vệt lửa quanh vật thể vẫn do mã tạo (`src/render/vfx.ts`). Thiếu file nào thì chỗ đó vẽ hình khối đơn giản như trước.
+Đã thử cho Tripo tạo lại toàn bộ tướng, sinh vật và vũ khí từ mô tả bằng chữ; kết quả không đạt chất lượng của bộ đang dùng nên game
+quay về bộ ở trên. Các file của lần thử vẫn được giữ, không ảnh hưởng tới game:
+
+- File gốc: `generated/characters/` (10 tướng), `generated/creatures/` (9 sinh vật), `generated/weapons-v2/` (vũ khí), clip `animations/xich_vu_v2/`.
+- Bản đã tối ưu, kèm `manifest.json` và `optimize-models.mjs` lúc đó: `backups/models-v2-tripo/`.
+- `backups/models-v1/` là bản sao bộ đang dùng, chụp trước khi thử.
+
+### Vật thể chiêu thức (`fx/`, file gốc trong `generated/fx/` — do Tripo tạo từ mô tả bằng chữ)
+
+Game đọc ở `src/render/fxmodels.ts`; ánh sáng, khói, vệt lửa quanh vật thể vẫn do mã tạo (`src/render/vfx.ts`).
+Thiếu file nào thì chỗ đó vẽ hình khối đơn giản như trước, nên muốn bỏ vật thể nào chỉ cần xoá file tương ứng trong `fx/`.
 
 | File | Dùng cho |
 |------|----------|
@@ -189,10 +197,9 @@ Game dùng 5 trạng thái: `idle` (đứng), `run` (chạy), `attack` (đánh t
   Model có tay áo dài / váy rộng nên giảm `motion.armDown` (ví dụ 30) để tay không xuyên vào người.
 - **Hoạt ảnh của 10 tướng** lấy từ bộ động tác có sẵn của Tripo (đứng, chạy, chém, đấm, ném, tung chiêu, ngã) và được ghi thẳng vào file
   `.glb` của tướng lúc chạy `npm run models`:
-  - Clip nguồn nằm trong `animations/xich_vu_v2/` (chỉ có xương, không có lưới): Tripo ghép 7 động tác lên bộ xương của Xích Vũ bản mới.
-  - 9 tướng còn lại cùng kiểu xương Mixamo nên bước tối ưu chuyển clip của Xích Vũ sang bộ xương của họ
-    (`animsFrom: 'xich_vu'` trong bảng `PICKS`; khớp xương theo tên). File Tripo xuất ra quay mặt về +X nên các tướng đều khai `rotY: -90`.
-  - Các thư mục `animations/xich_vu`, `ban_son`, `loi_chan`, `co_giap` là clip của bộ model cũ, giữ lại để quay về bộ cũ khi cần.
+  - Clip nguồn nằm trong `animations/<id>/` (chỉ có xương, không có lưới). Tripo ghép được cho 4 tướng: `xich_vu`, `ban_son`, `loi_chan`, `co_giap`.
+  - 6 tướng còn lại (`hoa_ly`, `vo_anh`, `phong_linh`, `nguyet_tam`, `tuyet_co`, `moc_linh`) bị Tripo từ chối ghép, nên bước tối ưu tự chuyển
+    clip của `xich_vu` sang bộ xương của họ (`animsFrom: 'xich_vu'` trong bảng `PICKS`; khớp xương theo tên kiểu Mixamo / Unreal).
   - Trong `PICKS`: `anims` = trạng thái → `{ clip, from, to, loop, inPlace, speed }` (cắt đoạn [from, to] giây của clip);
     `wield` = tay cầm vũ khí dài, để gậy / giáo / lưỡi hái / cung dựng đứng khi đứng và chĩa tới khi ra đòn.
   - `node tools/clip-motion.mjs <id>` in thời lượng và nhịp chuyển động của từng clip để chọn đoạn cắt; `node tools/list-bones.mjs <file.glb>` in tên xương.

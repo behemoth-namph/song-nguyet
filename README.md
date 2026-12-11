@@ -188,10 +188,10 @@ src/input.ts    Chuột và bàn phím (đọc phím tắt từ settings.ts)
 src/settings.ts Phím tắt và kiểu dùng chiêu: mặc định kiểu Liên Minh, lưu trong trình duyệt; bảng cài đặt ở src/ui/settings.ts
 Dockerfile      Đóng gói trang web + máy chủ phòng chơi thành một container
 public/models/  Model .glb game đang dùng (10 tướng kèm hoạt ảnh, units/ = lính + quái rừng + rồng + trụ, nhà chính, đài hồi máu, cửa hàng; weapons/ = vũ khí, fx/ = vật thể chiêu thức, scenery/ = cây, đá, cỏ) + manifest.json — xem public/models/README.md
-characters/ animals/ weapons/ naturals/   File model gốc bạn cung cấp (bộ tướng, sinh vật, vũ khí cũ không còn dùng trong game; naturals/ vẫn dùng cho cảnh vật)
-generated/      Model gốc do Tripo tạo riêng cho game từ mô tả bằng chữ: characters/ (10 tướng), creatures/ (lính, quái rừng, rồng), weapons/ (vũ khí), fx/ (vật thể chiêu thức), buildings/, scenery/; `npm run models` tối ưu rồi ghi sang public/models/
-backups/models-v1/  Bộ model đã tối ưu trước khi làm lại (12/2026), để quay về khi cần
-animations/     Clip động tác do Tripo ghép lên bộ xương của tướng (đứng, chạy, chém, đấm, ném, tung chiêu, ngã); bộ đang dùng là xich_vu_v2/, `npm run models` cắt và chuyển sang cả 10 tướng
+characters/ animals/ weapons/ naturals/   File model gốc (nặng, không đưa vào bản build); `npm run models` tối ưu rồi ghi sang public/models/
+generated/      Model gốc do Tripo tạo từ mô tả bằng chữ: buildings/ (trụ, trụ đổ, nhà chính, đài hồi máu, cửa hàng), scenery/ (cây, đá, cụm núi đá), weapons/ (găng, dao găm, gậy phép, nỏ), fx/ (vật thể chiêu thức); characters/, creatures/, weapons-v2/ là bộ làm lại thử 12/2026, không dùng
+backups/        models-v1/ = bản sao bộ model đang dùng (chụp 12/2026); models-v2-tripo/ = bộ làm lại thử bằng Tripo, không dùng
+animations/     Clip động tác do Tripo ghép lên bộ xương của tướng (đứng, chạy, chém, đấm, ném, tung chiêu, ngã); `npm run models` cắt và ghi vào file tướng
 tools/          headless.ts (trận máy đấu máy), balance.ts (thống kê cân bằng qua nhiều trận máy), net-test.ts (kiểm thử chơi mạng), cross-engine.mjs + determinism.ts (so kết quả giữa các bộ máy JavaScript), optimize-models.mjs, build-icons.mjs (chọn biểu tượng từ bộ game-icons và ghi ra src/ui/icon-data.ts), inspect-glb.mjs, clip-motion.mjs + list-bones.mjs (xem clip và tên xương), preview.html + preview-game.html (xem trước model)
 ```
 
